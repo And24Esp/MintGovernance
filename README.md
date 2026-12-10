@@ -121,3 +121,6 @@ We just walked through the entire flow in the unit test cases and can see how th
 - execute the proposal
 
 When you are building the scripts to run through governance, make use of the 'ethers.getContractAt' method which will allow you to specify a contract name and where it is deployed. This way you can build scripts that interact with the existing 'MyGovernor' and 'MyToken' contracts after you've deployed them.
+
+### Deployed Contracts in Sepolia
+Governor deployed to 0x16794F34eA851feD95732faf6e626da4147B4Ff9 Token deployed to 0x631F877E0A3CfD35b3cE7a207A68d40D7c2B508e

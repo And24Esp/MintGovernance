@@ -1,4 +1,4 @@
-const { ethers } = require("hardhat");
+const { ethers, network } = require("hardhat");
 
 async function main() {
   const [owner] = await ethers.getSigners();
@@ -13,8 +13,9 @@ async function main() {
   const MyToken = await ethers.getContractFactory("MyToken");
   const token = await MyToken.deploy(futureGovernorAddress);
 
+  const votingPeriod = network.name === "sepolia" ? 300 : 1;
   const MyGovernor = await ethers.getContractFactory("MyGovernor");
-  const governor = await MyGovernor.deploy(token.address);
+  const governor = await MyGovernor.deploy(token.address, votingPeriod);
 
   console.log(
     `Governor deployed to ${governor.address}`,

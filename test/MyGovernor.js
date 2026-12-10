@@ -19,7 +19,7 @@ describe("MyGovernor", function () {
     const token = await MyToken.deploy(futureGovernorAddress);
 
     const MyGovernor = await ethers.getContractFactory("MyGovernor");
-    const governor = await MyGovernor.deploy(token.address);
+    const governor = await MyGovernor.deploy(token.address, 1);
 
     await token.delegate(owner.address);
 

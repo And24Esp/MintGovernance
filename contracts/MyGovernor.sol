@@ -8,9 +8,9 @@ import "@openzeppelin/contracts/governance/extensions/GovernorVotes.sol";
 import "@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol";
 
 contract MyGovernor is Governor, GovernorSettings, GovernorCountingSimple, GovernorVotes, GovernorVotesQuorumFraction {
-    constructor(IVotes _token)
+    constructor(IVotes _token, uint32 _votingPeriod)
         Governor("MyGovernor")
-        GovernorSettings(1, 1, 0)
+        GovernorSettings(1, _votingPeriod, 0)
         GovernorVotes(_token)
         GovernorVotesQuorumFraction(4)
     {}

@@ -35,12 +35,12 @@ This is decentralized execution, not a guarantee of equal influence or a complet
 | `GovernorVotes` | Voting power and total-supply snapshots from `MyToken` |
 | `GovernorVotesQuorumFraction` | Quorum based on a fraction of historical token supply |
 
-The constructor configures the following values:
+The constructor sets the voting delay and accepts a voting-period value from the deployment script. The script keeps local tests fast and uses a longer window on Sepolia:
 
 | Setting | Value | Meaning |
 | --- | ---: | --- |
 | Voting delay | 1 block | A proposal does not become active immediately; the delay gives the snapshot a fixed point in block history. |
-| Voting period | 1 block | The active voting window is only one block long. This is suitable for a fast local test, not real governance. |
+| Voting period | 1 block locally; 300 blocks on Sepolia | Local tests use one block. The Sepolia deployment script uses 300 blocks, approximately 1 hour at 12 seconds per block; this is for an academic testnet exercise, not production governance. |
 | Proposal threshold | 0 | No minimum voting weight is required to propose. |
 | Quorum fraction | 4% | At least 4% of the token's total supply at the proposal snapshot must participate as For or Abstain votes. |
 
@@ -127,7 +127,7 @@ The contracts need each other's addresses at construction time: the Governor nee
 
 Contract addresses are deterministic for a given deployer and nonce, but the prediction is only correct if the nonce assumptions remain true. If another transaction is sent from that account or deployment order changes, the prediction must be recalculated. Verify both deployed addresses and the configured relationship after deployment.
 
-The deployment script gets the deployer signer with `ethers.getSigners()`. Its prediction assumes the token is the next deployment transaction and the Governor is the one after it. The Hardhat Solidity optimizer is enabled so the Governor's deployed bytecode fits within the EVM contract-size limit.
+The deployment script gets the deployer signer with `ethers.getSigners()`. Its prediction assumes the token is the next deployment transaction and the Governor is the one after it. It passes a one-block voting period on the local Hardhat network and 300 blocks on Sepolia. The Hardhat Solidity optimizer is enabled so the Governor's deployed bytecode fits within the EVM contract-size limit.
 
 ## Running the local example
 

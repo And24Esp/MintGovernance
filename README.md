@@ -10,7 +10,7 @@ To follow along, clone this repository: MintGovernance.
 
 In this repository, you'll find two contracts:
 
-1. MyGovernor - a contract built from the openzeppelin governor wizard. This Governor is configured to have a 1 block voting delay and voting period. To make things simpler it does not include a Timelock, although it should be noted that this is standard practice in governance.
+1. MyGovernor - a contract built from the OpenZeppelin Governor Wizard. It has a 1 block voting delay. Local deployments use a 1 block voting period for fast tests, while the deployment script configures Sepolia deployments for 300 blocks (about 1 hour at 12 seconds per block). To make things simpler it does not include a Timelock, although it should be noted that this is standard practice in governance.
 2. MyToken - a token which is built to work together with the governor standard. You can re-create it by toggle the Votes checkbox on the openzeppelin erc20 wizard.
 
 ## Setup
@@ -27,24 +27,24 @@ This first section is being used to deploy the contracts:
 ```javascript
 const transactionCount = await owner.getTransactionCount();
 
-// gets the address of the token before it is deployed
-const futureAddress = ethers.utils.getContractAddress({
+// Predict the Governor address so the token can be deployed first.
+const futureGovernorAddress = ethers.utils.getContractAddress({
   from: owner.address,
   nonce: transactionCount + 1
 });
 
-const MyGovernor = await ethers.getContractFactory("MyGovernor");
-const governor = await MyGovernor.deploy(futureAddress);
-
 const MyToken = await ethers.getContractFactory("MyToken");
-const token = await MyToken.deploy(governor.address);
+const token = await MyToken.deploy(futureGovernorAddress);
+
+const MyGovernor = await ethers.getContractFactory("MyGovernor");
+const governor = await MyGovernor.deploy(token.address, 1);
 ```
 
-First we need to deploy the MyGovernor and MyToken contracts. This looks pretty standard, except for the piece where we need to calculate the futureAddress and provide it to MyGovernor on deployment. Let's talk about that part.
+First we need to deploy the MyGovernor and MyToken contracts. This looks pretty standard, except for the piece where we need to predict the Governor's address and provide it to MyToken on deployment. The Governor must be deployed after the token because its quorum setup reads the token's clock during construction.
 
 When deploying contracts you'll often find yourself in situation where one contract needs to know the other contract's address on deployment and vice-versa. With our setup, this makes sense because the governor contract depends on the token for voting and the token depends on the governance for its mint function.
 
-To get around this issue we calculate the address of the token contract ahead of time. We can do this because contract addresses are deterministic. They are the keccak hash of the address deploying the contract and the nonce for that particular address. You can see those are the two parameters that ethers is requiring us to pass in for the getContractAddress utility. We can, ahead of time, figure out what the contract address will be provided it is deployed in the following transaction.
+To get around this issue we calculate the address of the Governor contract ahead of time. Contract addresses are deterministic for a deployer's address and transaction nonce. The prediction is valid only if the next transaction deploys the token and the following transaction deploys the Governor; any intervening transaction changes the nonce and invalidates it.
 
 2. Delegation
 This probably seems like a silly step, but when you're using token governance, its standard to delegate your votes to someone who can then use that voting power. In our case, the owner address receives 10000 tokens when they deploy the token and they want to delegate that voting power to themselves. So this transaction looks like this:
@@ -107,9 +107,9 @@ This will execute our proposal! If successful, the owner should now have 35000 t
 ## Goal: Govern on Sepolia
 We just walked through the entire flow in the unit test cases and can see how the governor standard works. Your goal is to now get this deployed and executed on the Sepolia test network. You can do this by:
 
-1. Add a Sepolia URL and private key to the hardhat config (here's the hardhat config docs) so that you can interact with the test network through Hardhat.
+1. The Hardhat config loads credentials from the repository-root `.env` file. Set `ALCHEMY_SEPOLIA_URL` to your Alchemy Sepolia RPC URL and `WALLET_PRIVATE_KEY` to the private key for a Sepolia-funded account. These variable names are already present in the local `.env`; keep this file private and never commit credentials. The file is ignored by Git.
 
-2. Re-configure 'MyGovernor' to use a different voting period. A 1 block waiting period works for unit tests, but it would be too quick on sepolia. This is the second argument passed to 'GovernorSettings'. See the OpenZeppelin Wizard on how this is configured.
+2. `MyGovernor` accepts the voting period as a constructor argument, which is passed to `GovernorSettings`. For Sepolia, `scripts/deploy.js` selects 300 blocks—about 1 hour if blocks average 12 seconds. Local deployments retain a 1 block period so the tests remain quick. This short window is for an academic testnet exercise, not production governance; production systems generally need longer voting periods.
 
 3. Once you've setup your sepolia network, use the 'scripts/deploy.js' script by running 'npx hardhat run scripts/deploy.js --network sepolia'. This should deploy the two contracts.
 

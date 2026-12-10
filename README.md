@@ -113,14 +113,32 @@ We just walked through the entire flow in the unit test cases and can see how th
 
 3. Once you've setup your sepolia network, use the 'scripts/deploy.js' script by running 'npx hardhat run scripts/deploy.js --network sepolia'. This should deploy the two contracts.
 
-4. You'll need to build several more scripts to run through steps 2-5 above. Be sure to:
+4. The scripts in `scripts/` now demonstrate the complete governance flow against the deployed Sepolia contracts. They use `ethers.getContractAt` and the addresses in `scripts/governanceConfig.js`. Run them in order using the same account configured by `WALLET_PRIVATE_KEY`:
 
-- delegate the votes to yourself
-- create a proposal
-- vote on the proposal
-- execute the proposal
+```sh
+npx hardhat run scripts/delegate.js --network sepolia
+npx hardhat run scripts/propose.js --network sepolia
+```
 
-When you are building the scripts to run through governance, make use of the 'ethers.getContractAt' method which will allow you to specify a contract name and where it is deployed. This way you can build scripts that interact with the existing 'MyGovernor' and 'MyToken' contracts after you've deployed them.
+The proposal script prints a proposal ID. Add that ID to the root `.env` file:
+
+```text
+PROPOSAL_ID=<proposal-id-printed-by-propose.js>
+```
+
+Then cast a For vote (support value `1` is the default; set `VOTE_SUPPORT` in `.env` to `0` for Against or `2` for Abstain):
+
+```sh
+npx hardhat run scripts/vote.js --network sepolia
+```
+
+The voting delay is one block. The vote script checks that the proposal is Active and will stop with its current state if it is too early; wait for another block and retry. After the 300-block voting period has ended (about one hour), execute the proposal:
+
+```sh
+npx hardhat run scripts/execute.js --network sepolia
+```
+
+The execution script only proceeds when the proposal has Succeeded and verifies that the ID matches the mint action configured by these scripts. If the vote passes, it mints 25,000 MTK to the proposing account. These scripts submit real Sepolia transactions and require test ETH for gas.
 
 ### Deployed Contracts in Sepolia
 Governor deployed to 0x16794F34eA851feD95732faf6e626da4147B4Ff9 Token deployed to 0x631F877E0A3CfD35b3cE7a207A68d40D7c2B508e

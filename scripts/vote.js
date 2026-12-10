@@ -16,7 +16,7 @@ async function main() {
 
   await assertExpectedProposalId(governor, proposalId, proposal);
 
-  const state = (await governor.state(proposalId)).toNumber();
+  const state = Number((await governor.state(proposalId)).toString());
   if (state !== 1) {
     throw new Error(
       `Proposal is ${getProposalStateName(state)}. Voting is only allowed while it is Active; wait and retry.`

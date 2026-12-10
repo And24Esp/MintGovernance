@@ -15,7 +15,7 @@ async function main() {
 
   await assertExpectedProposalId(governor, proposalId, proposal);
 
-  const state = (await governor.state(proposalId)).toNumber();
+  const state = Number((await governor.state(proposalId)).toString());
   if (state !== 4) {
     throw new Error(
       `Proposal is ${getProposalStateName(state)}. It must be Succeeded before it can be executed.`

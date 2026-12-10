@@ -140,5 +140,19 @@ npx hardhat run scripts/execute.js --network sepolia
 
 The execution script only proceeds when the proposal has Succeeded and verifies that the ID matches the mint action configured by these scripts. If the vote passes, it mints 25,000 MTK to the proposing account. These scripts submit real Sepolia transactions and require test ETH for gas.
 
-### Deployed Contracts in Sepolia
-Governor deployed to 0x16794F34eA851feD95732faf6e626da4147B4Ff9 Token deployed to 0x631F877E0A3CfD35b3cE7a207A68d40D7c2B508e
+### Deployed Contracts and Scripts in Sepolia (Dec 10th 2026)
+
+Governor deployed to 0x16794F34eA851feD95732faf6e626da4147B4Ff9
+Token deployed to 0x631F877E0A3CfD35b3cE7a207A68d40D7c2B508e
+
+Delegation transaction submitted: 
+0x5b926359ac0935fb599cf2e246fe79a7646b99a5a5ef178c811bcc7e6802b621
+Self-delegated voting power: 10000.0 MTK
+
+Proposal transaction submitted: 0x9868c9d99061d83a3774f25e4b64b7e634b7182125dd9143800170443369dbfe
+Proposal ID: 2057757957583655033762062750229988669040659279675233736397013755707409171904
+Recipient: 0x75bE4dc2c9ae44581abcA87E89a66d3006AfC225
+The proposal is Pending; wait for its voting delay before voting.
+
+Vote transaction submitted: 0xa7f361b327c442eaedb90b8ac9b087940461808126f19b1092f457c64dcff10a
+Vote recorded: For, weight=10000000000000000000000

@@ -8,18 +8,18 @@ describe("MyGovernor", function () {
     const [owner, otherAccount] = await ethers.getSigners();
 
     const transactionCount = await owner.getTransactionCount();
-  
-    // gets the address of the token before it is deployed
-    const futureAddress = ethers.utils.getContractAddress({
+
+    // Predict the Governor address so the token can be deployed first.
+    const futureGovernorAddress = ethers.utils.getContractAddress({
       from: owner.address,
       nonce: transactionCount + 1
     });
 
-    const MyGovernor = await ethers.getContractFactory("MyGovernor");
-    const governor = await MyGovernor.deploy(futureAddress);
-
     const MyToken = await ethers.getContractFactory("MyToken");
-    const token = await MyToken.deploy(governor.address);
+    const token = await MyToken.deploy(futureGovernorAddress);
+
+    const MyGovernor = await ethers.getContractFactory("MyGovernor");
+    const governor = await MyGovernor.deploy(token.address);
 
     await token.delegate(owner.address);
 
@@ -51,7 +51,7 @@ describe("MyGovernor", function () {
       // wait for the 1 block voting delay
       await hre.network.provider.send("evm_mine");
       
-      return { ...deployValues, proposalId } 
+      return { ...deployValues, proposalId };
     }
     
     it("should set the initial state of the proposal", async () => {
@@ -73,7 +73,7 @@ describe("MyGovernor", function () {
         // wait for the 1 block voting period
         await hre.network.provider.send("evm_mine");
 
-        return { ...proposingValues, voteCastEvent }
+        return { ...proposingValues, voteCastEvent };
       }
 
       it("should have set the vote", async () => {

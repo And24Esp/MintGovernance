@@ -119,15 +119,15 @@ The same mechanism can authorize other encoded contract calls. Treat proposal co
 
 ## Why deployment order is unusual
 
-The contracts need each other's addresses at construction time: the Governor needs the token address for vote queries, and the token needs the Governor address for mint authorization. The current deployment approach resolves this circular dependency by predicting the token's address from the deployer's address and transaction nonce:
+The contracts need each other's addresses at construction time: the Governor needs the token address for vote queries, and the token needs the Governor address for mint authorization. The Governor's quorum setup also reads the token's clock during construction, so the token must already be deployed. The deployment approach resolves the circular dependency by predicting the Governor's address from the deployer's address and transaction nonce:
 
-1. Predict the address at the nonce after the Governor deployment.
-2. Deploy `MyGovernor` with that predicted token address.
-3. Deploy `MyToken` with the actual Governor address.
+1. Predict the Governor address at the nonce after the token deployment.
+2. Deploy `MyToken` with that predicted Governor address.
+3. Deploy `MyGovernor` with the deployed token address.
 
 Contract addresses are deterministic for a given deployer and nonce, but the prediction is only correct if the nonce assumptions remain true. If another transaction is sent from that account or deployment order changes, the prediction must be recalculated. Verify both deployed addresses and the configured relationship after deployment.
 
-**Current script caveat:** `scripts/deploy.js` reads `owner.getTransactionCount()` and `owner.address` but does not define `owner`. Add a signer declaration such as `const [owner] = await ethers.getSigners();` before using the script. Its prediction also assumes the next deployment transaction is the Governor and the following one is the token.
+The deployment script gets the deployer signer with `ethers.getSigners()`. Its prediction assumes the token is the next deployment transaction and the Governor is the one after it. The Hardhat Solidity optimizer is enabled so the Governor's deployed bytecode fits within the EVM contract-size limit.
 
 ## Running the local example
 
@@ -135,10 +135,10 @@ Install dependencies and run the test suite:
 
 ```sh
 npm install
-npx hardhat test
+npm test
 ```
 
-The tests deploy both contracts, delegate the deployer's votes, create and vote on a proposal, then execute it and check the new token balance. The package's `npm test` script is still the default placeholder, so use `npx hardhat test` unless that script is updated.
+The tests deploy both contracts, delegate the deployer's votes, create and vote on a proposal, then execute it and check the new token balance. You can also run the suite directly with `npx hardhat test`.
 
 ## Important limitations before using this beyond tests
 

@@ -1,19 +1,20 @@
 const { ethers } = require("hardhat");
 
 async function main() {
+  const [owner] = await ethers.getSigners();
   const transactionCount = await owner.getTransactionCount();
 
-  // gets the address of the token before it is deployed
-  const futureAddress = ethers.utils.getContractAddress({
+  // Predict the Governor address so the token can be deployed first.
+  const futureGovernorAddress = ethers.utils.getContractAddress({
     from: owner.address,
     nonce: transactionCount + 1
   });
 
-  const MyGovernor = await ethers.getContractFactory("MyGovernor");
-  const governor = await MyGovernor.deploy(futureAddress);
-
   const MyToken = await ethers.getContractFactory("MyToken");
-  const token = await MyToken.deploy(governor.address);
+  const token = await MyToken.deploy(futureGovernorAddress);
+
+  const MyGovernor = await ethers.getContractFactory("MyGovernor");
+  const governor = await MyGovernor.deploy(token.address);
 
   console.log(
     `Governor deployed to ${governor.address}`,

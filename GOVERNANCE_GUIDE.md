@@ -150,3 +150,48 @@ The tests deploy both contracts, delegate the deployer's votes, create and vote 
 - **Proposal threshold is zero.** Anyone can create proposals; production systems often set a threshold to reduce spam.
 - **The constructor values are initial settings, not immutable policy.** `GovernorSettings` provides governance-only setters for voting delay, voting period, and proposal threshold. A proposal can change them by targeting the Governor with the appropriate setter call.
 - **The test network is not a security review.** Production governance should be reviewed for the intended threat model, deployment process, voting rules, and upgrade or recovery strategy.
+
+## Suggested next steps for improving UX for general users
+
+The current workflow is useful for learning, but it expects users to run scripts, copy proposal IDs, understand block-based timing, and interpret raw contract data. The following improvements would make it easier to use without hiding what a proposal will actually do.
+
+### Verify both contracts on Etherscan
+
+Publish the exact source and ABI for `MyToken` and `MyGovernor` using Etherscan's contract verification. This gives users a trustworthy source-code view and makes the explorer's read/write functions, events, and many transaction inputs easier to interpret. It is more dependable than decompilation: a decompiler reconstructs an approximation from bytecode, may time out, and cannot guarantee the original names or source-level intent. Verification improves transparency, but it is not an audit and does not turn every address or transaction hash into a human-readable explanation.
+
+Verification must match the deployed build, including the Solidity compiler version (`0.8.17`), optimizer enabled with 200 runs, and constructor arguments. For the addresses recorded in the README, the arguments are:
+
+- `MyToken`: the deployed Governor address.
+- `MyGovernor`: the deployed token address and voting period (`300` on Sepolia).
+
+To automate verification with Hardhat, configure an Etherscan API key (for example, `ETHERSCAN_API_KEY` in the ignored `.env`) and the Hardhat verification plugin. Then the commands will be of this form:
+
+```sh
+npx hardhat verify --network sepolia <TOKEN_ADDRESS> <GOVERNOR_ADDRESS>
+npx hardhat verify --network sepolia <GOVERNOR_ADDRESS> <TOKEN_ADDRESS> 300
+```
+
+Replace the placeholders with the deployed addresses. Do not commit the API key. Once verified, link both contract pages from the README and the user interface.
+
+### Build a wallet-connected governance page
+
+A small web interface could connect to the user's wallet, check that they are on Sepolia, and use the deployed contract ABIs to provide Delegate, Create proposal, Vote, and Execute actions. The wallet should sign transactions locally; never place a private key in browser code. Use the connected address as the account and show the selected network before enabling transactions.
+
+### Translate proposal data into a clear preview
+
+Proposal descriptions are not a substitute for the encoded action. Before a user confirms a proposal or execution, show both:
+
+- The human-written description.
+- A decoded action summary, such as “Mint 25,000 MTK to 0x…”, including the full recipient address, target contract, ETH value, and function being called.
+
+For generic proposals, decode targets and calldata using the target contract's ABI when available, and clearly label anything that cannot be decoded. Keep the decoded values tied to the exact on-chain proposal data so the display cannot accidentally describe a different action.
+
+### Make proposal state and timing visible
+
+Show readable states (Pending, Active, Succeeded, Defeated, or Executed), the voting delay, the voting deadline, and a countdown or block progress indicator. Display delegated voting power, the user's vote weight, For/Against/Abstain totals, quorum progress, and the result needed for execution. Explain that this example's 300-block Sepolia period is roughly one hour and can vary with block timing.
+
+### Guide users through each transaction
+
+Offer clear next actions: prompt users to delegate if they have tokens but no delegated votes, enable voting only while a proposal is Active, and enable execution only after it Succeeded. After each wallet confirmation, show the transaction hash with an Etherscan link, a pending/confirmed status, and a readable success or failure message. Format token amounts as MTK rather than raw 18-decimal integers, and explain gas costs before the wallet prompt.
+
+For a larger proposal history, index `ProposalCreated`, `VoteCast`, and execution events rather than making the browser scan every block. Always let users open the source transaction and verified contract on Etherscan for independent inspection.

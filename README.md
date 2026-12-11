@@ -156,3 +156,6 @@ The proposal is Pending; wait for its voting delay before voting.
 
 Vote transaction submitted: 0xa7f361b327c442eaedb90b8ac9b087940461808126f19b1092f457c64dcff10a
 Vote recorded: For, weight=10000000000000000000000
+
+Execution transaction submitted: 0x98686453743fe7995bd2be4873a6af0de2356a1b1373853d79d2f334c6560171
+Proposal 2057757957583655033762062750229988669040659279675233736397013755707409171904 executed: Give the owner more tokens!
